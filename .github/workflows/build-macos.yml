@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15   # macos-14 runner image has been retired
     steps:
       - uses: actions/checkout@v4
       - name: Configure (universal arm64 + x86_64)
