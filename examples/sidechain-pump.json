@@ -1,0 +1,16 @@
+{
+  "name": "Sidechain pump",
+  "notes": "Manual recipe: BD ENV -> INV, INV -> VCA 1 CV, NOISE -> VCA 1 IN, VCA 1 OUT -> MIX IN. Kick from divider 4. Long ATT/REL on BD shapes the pump.",
+  "connections": [
+    { "from": "e0086", "to": "e0150", "color": "#00cc66" },
+    { "from": "e0151", "to": "e0139", "color": "#00cc66" },
+    { "from": "e0103", "to": "e0137", "color": "#9933ff" },
+    { "from": "e0138", "to": "e0128", "color": "#9933ff" },
+    { "from": "e0092", "to": "e0087", "color": "#ff6600" }
+  ],
+  "drawings": [],
+  "knobMarkers": [
+    { "id": 1, "cx": 270, "cy": 512, "angle": 0.3, "color": "#ff6600", "size": 37 }
+  ],
+  "textAnnotations": []
+}

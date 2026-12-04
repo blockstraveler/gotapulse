@@ -1,0 +1,23 @@
+{
+  "name": "Techno basic (manual recipe)",
+  "notes": "Clock divider 2 -> pulse converter 1 -> SD TRIG, divider 4 -> pulse converter 2 -> BD TRIG, divider 16 -> HHT TRIG. LRST tied to 0.25 for tight looper sync.",
+  "connections": [
+    { "from": "e0068", "to": "e0040", "color": "#ff3366" },
+    { "from": "e0052", "to": "e0157", "color": "#ff3366" },
+    { "from": "e0092", "to": "e0041", "color": "#ff6600" },
+    { "from": "e0053", "to": "e0087", "color": "#ff6600" },
+    { "from": "e0077", "to": "e0196", "color": "#ffcc00" },
+    { "from": "e0094", "to": "e0102", "color": "#00ccff" }
+  ],
+  "drawings": [],
+  "knobMarkers": [
+    { "id": 1, "cx": 198, "cy": 121, "angle": -1.2, "color": "#ff6600", "size": 37 },
+    { "id": 2, "cx": 198, "cy": 315, "angle": -1.0, "color": "#ff6600", "size": 37 },
+    { "id": 3, "cx": 497, "cy": 315, "angle": -1.7, "color": "#ff6600", "size": 37 },
+    { "id": 4, "cx": 568, "cy": 315, "angle": -0.6, "color": "#ff6600", "size": 37 },
+    { "id": 5, "cx": 233, "cy": 71, "angle": 3.1415926, "color": "#00ccff", "size": 18 }
+  ],
+  "textAnnotations": [
+    { "id": 6, "x": 170, "y": 150, "text": "four on the floor", "color": "#ff6600", "size": 12 }
+  ]
+}

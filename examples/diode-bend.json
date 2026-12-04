@@ -1,0 +1,15 @@
+{
+  "name": "Diode velocity bend",
+  "notes": "Manual tip: diode anode on BD TRIG, cathode on the LFO triangle, so BD velocity follows the LFO. Bass LPF swept by SHAOS 3-bit S/H through the 10uF capacitor.",
+  "connections": [
+    { "from": "e0037", "to": "e0087", "color": "#ffcc00" },
+    { "from": "e0049", "to": "e0222", "color": "#ffcc00" },
+    { "from": "e0092", "to": "e0087", "color": "#ff6600" },
+    { "from": "e0055", "to": "e0039", "color": "#00ccff" },
+    { "from": "e0051", "to": "e0120", "color": "#00ccff" },
+    { "from": "e0068", "to": "e0124", "color": "#ff3366" }
+  ],
+  "drawings": [],
+  "knobMarkers": [],
+  "textAnnotations": []
+}

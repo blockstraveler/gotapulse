@@ -1,0 +1,40 @@
+name: macOS build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (universal arm64 + x86_64)
+        run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - name: Build
+        run: cmake --build build --config Release --target GotaPulse_AU GotaPulse_VST3 GotaPulse_Standalone GotaPulseTests -- -quiet
+      - name: Tests
+        run: ./build/GotaPulseTests_artefacts/Release/GotaPulseTests
+      - name: Ad-hoc sign
+        run: |
+          for b in build/GotaPulse_artefacts/Release/AU/GotaPulse.component \
+                   build/GotaPulse_artefacts/Release/VST3/GotaPulse.vst3 \
+                   build/GotaPulse_artefacts/Release/Standalone/GotaPulse.app; do
+            codesign --force --deep --sign - "$b"
+          done
+      - name: Validate AU
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/GotaPulse_artefacts/Release/AU/GotaPulse.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Gp23 Gtap
+      - name: Package
+        run: |
+          cd build/GotaPulse_artefacts/Release
+          ditto -c -k --keepParent AU/GotaPulse.component GotaPulse-AU.zip
+          ditto -c -k --keepParent VST3/GotaPulse.vst3 GotaPulse-VST3.zip
+          ditto -c -k --keepParent Standalone/GotaPulse.app GotaPulse-Standalone.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GotaPulse-macOS
+          path: build/GotaPulse_artefacts/Release/*.zip
