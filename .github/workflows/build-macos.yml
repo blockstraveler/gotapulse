@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15   # macos-14 runner image has been retired
     steps:
       - uses: actions/checkout@v4
       - name: Configure (universal arm64 + x86_64)
@@ -15,13 +15,23 @@ jobs:
         run: cmake --build build --config Release --target GotaPulse_AU GotaPulse_VST3 GotaPulse_Standalone GotaPulseTests -- -quiet
       - name: Tests
         run: ./build/GotaPulseTests_artefacts/Release/GotaPulseTests
-      - name: Ad-hoc sign
+      - name: Code sign (Developer ID)
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
         run: |
           for b in build/GotaPulse_artefacts/Release/AU/GotaPulse.component \
                    build/GotaPulse_artefacts/Release/VST3/GotaPulse.vst3 \
                    build/GotaPulse_artefacts/Release/Standalone/GotaPulse.app; do
-            codesign --force --deep --sign - "$b"
+            bash scripts/ci-codesign.sh "$b"
           done
+
+      - name: Notarize + staple (Developer ID)
+        env:
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: bash scripts/ci-notarize.sh
       - name: Validate AU
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
