@@ -18,6 +18,7 @@ private:
     void refreshFromPatch();
 
     GotaPulseProcessor& proc;
+    gp::PanelLookAndFeel lnf; // declared before every component that uses it
     gp::PanelComponent panel;
     juce::TextEditor nameBox;
     juce::TextButton importBtn { "IMPORT" }, exportBtn { "EXPORT" }, clearBtn { "CLEAR CABLES" },

@@ -7,7 +7,26 @@ PanelLookAndFeel::PanelLookAndFeel()
     setColour (juce::Slider::textBoxTextColourId, juce::Colours::white);
     setColour (juce::TooltipWindow::backgroundColourId, juce::Colour (0xee1a1a1a));
     setColour (juce::TooltipWindow::textColourId, juce::Colours::white);
-    setColour (juce::TooltipWindow::outlineColourId, juce::Colour (0xffff6600));
+    setColour (juce::TooltipWindow::outlineColourId, juce::Colours::white);
+    setColourScheme ({ 0xff0a0a0a,   // window background
+                       0xff1a1a1a,   // widget background
+                       0xff111111,   // menu background
+                       0xff4a4a4a,   // outline
+                       0xffeeeeee,   // default text
+                       0xff2e2e2e,   // default fill
+                       0xff000000,   // highlighted text
+                       0xffffffff,   // highlighted fill
+                       0xffeeeeee }); // menu text
+    setColour (juce::TextEditor::focusedOutlineColourId, juce::Colours::white);
+    setColour (juce::TextButton::buttonColourId, juce::Colour (0xff1a1a1a));
+    setColour (juce::TextButton::textColourOffId, juce::Colour (0xffeeeeee));
+    setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff1a1a1a));
+    setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff4a4a4a));
+    setColour (juce::ComboBox::arrowColourId, juce::Colours::white);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, juce::Colours::white);
+    setColour (juce::PopupMenu::highlightedTextColourId, juce::Colours::black);
+    setColour (juce::BubbleComponent::backgroundColourId, juce::Colour (0xee111111));
+    setColour (juce::BubbleComponent::outlineColourId, juce::Colours::white);
 }
 
 void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos,
@@ -18,7 +37,7 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
     const auto c = b.getCentre();
 
     // skirt with tick marks
-    g.setColour (juce::Colour (0xff2b2b2b));
+    g.setColour (juce::Colour (0xff2a2a2a));
     g.fillEllipse (c.x - r, c.y - r, 2 * r, 2 * r);
     g.setColour (juce::Colours::white.withAlpha (0.55f));
     for (int i = 0; i <= 10; ++i)
@@ -30,8 +49,8 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
     }
     // cap
     const float cr = r * 0.72f;
-    juce::ColourGradient grad (juce::Colour (0xfff4f4f0), c.x - cr * 0.4f, c.y - cr * 0.5f,
-                               juce::Colour (0xffbdbdb6), c.x + cr * 0.6f, c.y + cr * 0.8f, true);
+    juce::ColourGradient grad (juce::Colour (0xfff4f4f4), c.x - cr * 0.4f, c.y - cr * 0.5f,
+                               juce::Colour (0xffbababa), c.x + cr * 0.6f, c.y + cr * 0.8f, true);
     g.setGradientFill (grad);
     g.fillEllipse (c.x - cr, c.y - cr, 2 * cr, 2 * cr);
     g.setColour (juce::Colours::black.withAlpha (0.6f));
@@ -79,7 +98,7 @@ void ToggleSwitch::paint (juce::Graphics& g)
     const float lx = body.getX() + 6.0f + t * (body.getWidth() - 12.0f);
     g.setColour (juce::Colour (0xffe8e8e8));
     g.fillEllipse (lx - 5.0f, body.getCentreY() - 5.0f, 10.0f, 10.0f);
-    g.setColour (juce::Colour (0xffff6600));
+    g.setColour (juce::Colours::black);
     g.fillEllipse (lx - 2.0f, body.getCentreY() - 2.0f, 4.0f, 4.0f);
 
     if (showCaptions && captions.size() > 0)
@@ -146,18 +165,18 @@ void SensorButton::paint (juce::Graphics& g)
     const float glow = highlight ? highlight() : 0.0f;
     if (style == Plate)
     {
-        juce::ColourGradient grad (juce::Colour (on ? 0xffb0b8c0 : 0xffd8dde2), b.getX(), b.getY(),
-                                   juce::Colour (on ? 0xff6c737a : 0xff8b9298), b.getRight(), b.getBottom(), false);
+        juce::ColourGradient grad (juce::Colour (on ? 0xffb4b4b4 : 0xffdcdcdc), b.getX(), b.getY(),
+                                   juce::Colour (on ? 0xff707070 : 0xff8e8e8e), b.getRight(), b.getBottom(), false);
         g.setGradientFill (grad);
         g.fillEllipse (b);
-        g.setColour (latched ? juce::Colour (0xffff6600) : juce::Colours::black.withAlpha (0.7f));
+        g.setColour (latched ? juce::Colours::white : juce::Colours::black.withAlpha (0.7f));
         g.drawEllipse (b, latched ? 2.0f : 1.0f);
     }
     else
     {
         g.setColour (on ? juce::Colour (0xff555555) : juce::Colour (0xff050505));
         g.fillEllipse (b);
-        g.setColour (glow > 0.0f ? juce::Colour (0xffff6600).withAlpha (glow) : juce::Colours::white.withAlpha (0.8f));
+        g.setColour (glow > 0.0f ? juce::Colours::white.withAlpha (glow) : juce::Colours::white.withAlpha (0.8f));
         g.drawEllipse (b, glow > 0.0f ? 2.0f : 1.0f);
     }
 }
@@ -202,7 +221,7 @@ void TouchPads::paint (juce::Graphics& g)
                                   b.getCentreY() - d * 0.5f, d, d);
         g.setColour (juce::Colour (0xff050505));
         g.fillEllipse (r);
-        g.setColour (juce::Colour (0xffff6600).withAlpha (lvl));
+        g.setColour (juce::Colours::white.withAlpha (lvl));
         g.fillEllipse (r.reduced (3.0f));
         g.setColour (juce::Colours::white.withAlpha (0.85f));
         g.drawEllipse (r, 1.2f);
