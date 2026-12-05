@@ -5,13 +5,15 @@ using namespace gp;
 GotaPulseEditor::GotaPulseEditor (GotaPulseProcessor& p)
     : AudioProcessorEditor (&p), proc (p), panel (p)
 {
+    setLookAndFeel (&lnf);
+    juce::LookAndFeel::setDefaultLookAndFeel (&lnf); // popup menus, file choosers, alerts
     addAndMakeVisible (panel);
 
     nameBox.setText (proc.getPatch().name, false);
     nameBox.setFont (juce::FontOptions (14.0f, juce::Font::bold));
     nameBox.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff1a1a1a));
     nameBox.setColour (juce::TextEditor::outlineColourId, juce::Colour (0xff333333));
-    nameBox.setColour (juce::TextEditor::focusedOutlineColourId, juce::Colour (0xffff6600));
+    nameBox.setColour (juce::TextEditor::focusedOutlineColourId, juce::Colours::white);
     nameBox.onTextChange = [this] { proc.setPatchName (nameBox.getText()); };
     addAndMakeVisible (nameBox);
 
@@ -21,7 +23,7 @@ GotaPulseEditor::GotaPulseEditor (GotaPulseProcessor& p)
         b->setColour (juce::TextButton::textColourOffId, juce::Colour (0xffe0e0e0));
         addAndMakeVisible (*b);
     }
-    exportBtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xffff6600));
+    exportBtn.setColour (juce::TextButton::buttonColourId, juce::Colours::white);
     exportBtn.setColour (juce::TextButton::textColourOffId, juce::Colours::black);
     importBtn.setTooltip ("Load a patch .json from the online PULSAR-23 patch editor (or one exported here)");
     exportBtn.setTooltip ("Save the patch as .json for the online PULSAR-23 patch editor");
@@ -59,6 +61,9 @@ GotaPulseEditor::GotaPulseEditor (GotaPulseProcessor& p)
 GotaPulseEditor::~GotaPulseEditor()
 {
     proc.onPatchChanged = nullptr;
+    if (&juce::LookAndFeel::getDefaultLookAndFeel() == &lnf)
+        juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
+    setLookAndFeel (nullptr);
 }
 
 void GotaPulseEditor::refreshFromPatch()
@@ -74,7 +79,7 @@ void GotaPulseEditor::paint (juce::Graphics& g)
     g.fillRect (0, 0, getWidth(), kBar);
     g.setColour (juce::Colour (0xff333333));
     g.drawHorizontalLine (kBar - 1, 0.0f, (float) getWidth());
-    g.setColour (juce::Colour (0xffff6600));
+    g.setColour (juce::Colours::white);
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     g.drawText ("GOTAPULSE", 10, 0, 110, kBar, juce::Justification::centredLeft);
     g.setColour (juce::Colour (0xff888888));

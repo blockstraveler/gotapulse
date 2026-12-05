@@ -9,6 +9,14 @@ static juce::Colour colourFromHex (const juce::String& s)
     return juce::Colour ((juce::uint32) (0xff000000u | (juce::uint32) h.getHexValue32()));
 }
 
+// The UI is monochrome: cable/annotation colours are kept in the patch (for
+// the web editor) but drawn as grey levels, bright enough to read on black.
+static juce::Colour mono (juce::Colour c)
+{
+    const float lum = 0.2126f * c.getFloatRed() + 0.7152f * c.getFloatGreen() + 0.0722f * c.getFloatBlue();
+    return juce::Colour::greyLevel (0.35f + 0.65f * lum).withAlpha (c.getFloatAlpha());
+}
+
 static juce::String shortLabel (int pin)
 {
     switch (pin)
@@ -37,7 +45,10 @@ static juce::String shortLabel (int pin)
     juce::String l (pinInfo (pin).label);
     if (l.contains ("MOD")) return "MOD";
     if (l.startsWith ("VCA") || l.startsWith ("INV") || l.startsWith ("C.INV") || l.startsWith ("SWITCH"))
-        return l.fromLastOccurrenceOf (" ", false, false);
+    {
+        const auto mod = l.startsWith ("SWITCH") ? juce::String ("SW") : l.upToFirstOccurrenceOf (" ", false, false);
+        return mod + " " + l.fromLastOccurrenceOf (" ", false, false);
+    }
     return l;
 }
 
@@ -139,7 +150,7 @@ void CableLayer::mouseDown (const juce::MouseEvent& e)
         {
             juce::PopupMenu m, colours;
             m.addItem (1, "Remove cable");
-            for (int i = 0; i < 18; ++i) colours.addColouredItem (100 + i, kCableColours[i], colourFromHex (kCableColours[i]));
+            for (int i = 0; i < 18; ++i) colours.addColouredItem (100 + i, kCableColours[i], mono (colourFromHex (kCableColours[i])));
             m.addSubMenu ("Colour", colours);
             m.showMenuAsync ({}, [this, c] (int r)
             {
@@ -204,7 +215,7 @@ void CableLayer::paintAnnotations (juce::Graphics& g)
     {
         for (const auto& d : *arr)
         {
-            const auto colour = colourFromHex (d.getProperty ("color", "#ff6600").toString()).withAlpha (0.6f);
+            const auto colour = mono (colourFromHex (d.getProperty ("color", "#ffffff").toString())).withAlpha (0.6f);
             const float w = (float) (double) d.getProperty ("width", 4.0);
             g.setColour (colour);
             if (d.getProperty ("type", "").toString() == "path")
@@ -238,7 +249,7 @@ void CableLayer::paintAnnotations (juce::Graphics& g)
             const float w = juce::GlyphArrangement::getStringWidth (f, text) + 12.0f;
             g.setColour (juce::Colours::black.withAlpha (0.6f));
             g.fillRoundedRectangle (x, y, w, size + 4.0f, 3.0f);
-            g.setColour (colourFromHex (t.getProperty ("color", "#ffffff").toString()));
+            g.setColour (mono (colourFromHex (t.getProperty ("color", "#ffffff").toString())));
             g.setFont (f);
             g.drawText (text, juce::Rectangle<float> (x + 6.0f, y + 2.0f, w, size), juce::Justification::centredLeft);
         }
@@ -255,13 +266,13 @@ void CableLayer::paint (juce::Graphics& g)
         const auto& info = pinInfo (i);
         const bool jack = i >= MJ1_JACK && i <= MJ8_JACK;
         const float r = jack ? 7.0f : 4.6f;
-        g.setColour (juce::Colour (jack ? 0xffb8a46a : 0xffa8a8a8));
+        g.setColour (juce::Colour (jack ? 0xffc8c8c8 : 0xffa8a8a8));
         g.fillEllipse (info.x - r, info.y - r, 2 * r, 2 * r);
         g.setColour (juce::Colour (0xff222222));
         g.fillEllipse (info.x - r * 0.45f, info.y - r * 0.45f, r * 0.9f, r * 0.9f);
         if (i == hoverPin || i == dragFrom || i == pendingFrom)
         {
-            g.setColour (juce::Colour (0xffff6600));
+            g.setColour (juce::Colours::white);
             g.drawEllipse (info.x - r - 2, info.y - r - 2, 2 * r + 4, 2 * r + 4, 2.0f);
         }
     }
@@ -270,7 +281,7 @@ void CableLayer::paint (juce::Graphics& g)
     const auto& cables = proc.getPatch().cables;
     for (size_t i = 0; i < cables.size() && i < paths.size(); ++i)
     {
-        const auto col = colourFromHex (cables[i].colour);
+        const auto col = mono (colourFromHex (cables[i].colour));
         g.setColour (juce::Colours::black.withAlpha (0.5f * cableAlpha));
         g.strokePath (paths[i], juce::PathStrokeType (4.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         g.setColour (col.withAlpha (cableAlpha));
@@ -288,7 +299,7 @@ void CableLayer::paint (juce::Graphics& g)
     if (from >= 0)
     {
         const auto& A = pinInfo (from);
-        g.setColour (colourFromHex (autoColour ? juce::String (kCableColours[1]) : currentColour).withAlpha (0.7f));
+        g.setColour (mono (colourFromHex (autoColour ? juce::String ("#ffffff") : currentColour)).withAlpha (0.7f));
         juce::Path p = cablePath ({ A.x, A.y }, dragPos);
         g.strokePath (p, juce::PathStrokeType (2.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
@@ -302,7 +313,7 @@ void CableLayer::paint (juce::Graphics& g)
         float x = juce::jlimit (2.0f, (float) getWidth() - w - 2.0f, info.x + 10.0f);
         g.setColour (juce::Colour (0xee111111));
         g.fillRoundedRectangle (x, info.y - 20.0f, w, 15.0f, 3.0f);
-        g.setColour (juce::Colour (0xffff6600));
+        g.setColour (juce::Colours::white);
         g.setFont (f);
         g.drawText (txt, juce::Rectangle<float> (x, info.y - 20.0f, w, 15.0f), juce::Justification::centred);
     }
@@ -353,7 +364,7 @@ PanelComponent::PanelComponent (GotaPulseProcessor& p) : proc (p), cableLayer (p
         else if (id == "shaos") level = [&ui] { return ui.shaosLed.load(); };
         auto led = std::make_unique<Led> (juce::Colour (l.colour), level);
         if (id == "midi")
-            led->colourFn = [&ui] { return ui.midiLed.load() == 1 ? juce::Colour (0xffff3030) : juce::Colour (0xff36d65a); };
+            led->colourFn = [&ui] { return ui.midiLed.load() == 1 ? juce::Colour (0xff7a7a7a) : juce::Colours::white; }; // unassigned = grey, assigned = white
         led->setBounds (juce::roundToInt (l.x - 5), juce::roundToInt (l.y - 5), 10, 10);
         addAndMakeVisible (*led);
         leds.push_back (led.get());
@@ -535,10 +546,8 @@ void PanelComponent::paint (juce::Graphics& g)
         text ("ATT " + juce::String (i % 2 == 0 ? (i < 2 ? 1 : 2) : (i < 2 ? 3 : 4)), 41 + ox, oy - 10, 6.5f);
     }
     text ("STOP", 98, 560, 6.5f); text ("PLAY", 143, 560, 6.5f);
-    text ("CV IN", 348, 32); text ("MIX IN", 418, 29); text ("PWR", 700, 15); text ("MIDI", 700, 60);
+    text ("PWR", 700, 15); text ("MIDI", 683, 73, 6.5f);
     text ("CLIP", 850, 17); text ("LRN", 349, 72, 6.5f); text ("LRN", 418, 72, 6.5f);
-    text ("VCA", 458, 79); text ("VCA", 497, 79); text ("INV", 533, 55); text ("C.INV", 568, 79);
-    text ("SW", 607, 79); text ("SW", 647, 79); text ("NOISE", 533, 99, 6.5f);
     for (int v = 0; v < 4; ++v)
     {
         const float x = (float) (233 + v * 150 - (v > 1 ? 1 : 0));
@@ -549,7 +558,7 @@ void PanelComponent::paint (juce::Graphics& g)
     const float ey = kPanelH + 4.0f;
     g.setColour (juce::Colour (0xff050505));
     g.fillRoundedRectangle (4, ey, kPanelW - 8, kExtH - 8, 7.0f);
-    g.setColour (juce::Colour (0xffff6600));
+    g.setColour (white);
     g.drawRoundedRectangle (4, ey, kPanelW - 8, kExtH - 8, 7.0f, 1.4f);
     g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
     g.drawText ("PARALLEL ASYM DISTORTION", juce::Rectangle<float> (14, ey + 4, 270, 12), juce::Justification::centred);

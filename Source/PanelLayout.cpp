@@ -157,14 +157,14 @@ const std::vector<ButtonPos>& panelButtons()
 const std::vector<LedPos>& panelLeds()
 {
     static const std::vector<LedPos> l = {
-        { "clock", 233, 121, 0xff36d65au },
-        { "bank0", 178, 569, 0xffffd400u }, { "bank1", 328, 569, 0xffffd400u },
-        { "bank2", 477, 569, 0xffffd400u }, { "bank3", 626, 569, 0xffffd400u },
-        { "gate0", 233, 606, 0xffff3030u }, { "gate1", 383, 606, 0xffff3030u },
-        { "gate2", 533, 606, 0xffff3030u }, { "gate3", 681, 606, 0xffff3030u },
-        { "pwr", 683, 15, 0xffffd400u }, { "midi", 683, 60, 0xff36d65au },
-        { "clip", 830, 17, 0xffffd400u }, { "lfo", 830, 413, 0xff36d65au },
-        { "shaos", 119, 196, 0xff36d65au },
+        { "clock", 233, 121, 0xffffffffu },
+        { "bank0", 178, 569, 0xffffffffu }, { "bank1", 328, 569, 0xffffffffu },
+        { "bank2", 477, 569, 0xffffffffu }, { "bank3", 626, 569, 0xffffffffu },
+        { "gate0", 233, 606, 0xffffffffu }, { "gate1", 383, 606, 0xffffffffu },
+        { "gate2", 533, 606, 0xffffffffu }, { "gate3", 681, 606, 0xffffffffu },
+        { "pwr", 683, 15, 0xffffffffu }, { "midi", 683, 60, 0xffffffffu },
+        { "clip", 830, 17, 0xffffffffu }, { "lfo", 830, 413, 0xffffffffu },
+        { "shaos", 119, 196, 0xffffffffu },
     };
     return l;
 }
